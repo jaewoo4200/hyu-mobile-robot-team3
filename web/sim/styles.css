@@ -1,0 +1,104 @@
+/* 하원 퀘스트 Temi · 시뮬레이터 (운영자용, 기능 우선) */
+body { background: var(--gray-50); font-size: 14px; }
+code { font-size: 12px; background: var(--gray-100); padding: 1px 5px; border-radius: 6px; color: var(--gray-700); }
+
+.topbar { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px; background: #fff; border-bottom: 1px solid var(--gray-200); flex-wrap: wrap; }
+.topbar-title { font-weight: 800; font-size: 16px; }
+.topbar-status { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip { display: inline-block; padding: 3px 10px; border-radius: var(--radius-pill); background: var(--gray-100); color: var(--gray-700); font-size: 12px; font-weight: 600; }
+.chip-conn.ok { background: var(--success-light); color: var(--success); }
+.chip-conn.bad { background: var(--danger-light); color: var(--danger); }
+.chip.warn { background: var(--warning-light); color: var(--warning); }
+.chip.danger { background: var(--danger-light); color: var(--danger); }
+.chip.primary { background: var(--primary-light); color: var(--primary); }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; padding: 12px 16px; }
+@media (max-width: 1100px) { .layout { grid-template-columns: 1fr; } }
+.panels { display: flex; flex-direction: column; gap: 10px; }
+.side { display: flex; flex-direction: column; gap: 10px; position: sticky; top: 56px; align-self: start; max-height: calc(100vh - 68px); overflow: auto; }
+
+.panel { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 10px 12px; }
+.panel h2 { margin: 0 0 8px; font-size: 14px; font-weight: 800; display: flex; gap: 8px; align-items: baseline; }
+.panel h2 small { font-weight: 500; color: var(--gray-600); font-size: 12px; }
+.panel summary { cursor: pointer; font-weight: 800; font-size: 14px; display: flex; justify-content: space-between; align-items: center; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
+.lbl { color: var(--gray-600); font-size: 12px; }
+.hint { color: var(--gray-600); font-size: 12px; margin: 4px 0; }
+
+.btn { border: 1px solid var(--gray-300); background: #fff; color: var(--text); padding: 7px 12px; border-radius: 10px; font-weight: 600; font-size: 13px; }
+.btn:hover { background: var(--gray-50); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn-sm { padding: 4px 9px; font-size: 12px; }
+.btn-danger { border-color: var(--danger); color: var(--danger); }
+.btn-success { border-color: var(--success); color: var(--success); }
+.btn.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+.toggle { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--gray-200); border-radius: 10px; cursor: pointer; user-select: none; }
+.toggle.danger { border-color: var(--danger-light); }
+.toggle input { accent-color: var(--primary); }
+input[type=text], select { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--gray-300); border-radius: 10px; min-width: 120px; }
+#in-mic { flex: 1; min-width: 200px; }
+
+/* RFID */
+.rfid { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; }
+@media (max-width: 800px) { .rfid { grid-template-columns: 1fr; } }
+.boxes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.dropzone { border: 2px dashed var(--gray-300); border-radius: var(--radius-md); padding: 8px; min-height: 110px; background: var(--gray-50); transition: background .1s, border-color .1s; }
+.dropzone.over { border-color: var(--primary); background: var(--primary-light); }
+.dz-title { font-weight: 700; font-size: 12px; margin-bottom: 6px; color: var(--gray-700); }
+.dz-sub { font-size: 11px; color: var(--gray-600); margin-bottom: 6px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; min-height: 34px; }
+.chip-toy { display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: var(--radius-pill); background: #fff; border: 1px solid var(--gray-300); font-weight: 700; cursor: grab; font-size: 13px; }
+.chip-toy:active { cursor: grabbing; }
+.chip-toy .uid { font-weight: 400; font-size: 10px; color: var(--gray-400); }
+.chip-toy.rescued { border-color: var(--success); background: var(--success-light); }
+.chip-toy.wrong_box { border-color: var(--danger); background: var(--danger-light); }
+.chip-toy.on_floor { border-color: var(--warning); background: var(--warning-light); }
+.chip-toy.missing { border-color: var(--gray-400); opacity: .7; }
+.box-sel { width: 100%; margin-top: 6px; font-size: 12px; padding: 4px 6px; min-width: 0; }
+
+/* 112 휴대폰 */
+.phone { border: 2px solid var(--gray-700); border-radius: var(--radius-lg); padding: 12px; background: var(--face-bg); color: #fff; }
+.phone-stage { font-weight: 800; font-size: 16px; margin-bottom: 4px; }
+.phone-detail { font-size: 12px; color: var(--gray-300); white-space: pre-line; min-height: 16px; }
+.phone.ringing { border-color: var(--danger); animation: ring .8s infinite alternate; }
+.phone.connected { border-color: var(--success); }
+@keyframes ring { from { box-shadow: 0 0 0 0 rgba(239,68,68,.6); } to { box-shadow: 0 0 0 8px rgba(239,68,68,0); } }
+.phone .btn { background: #fff; }
+
+/* 로그·JSON */
+.log { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11.5px; line-height: 1.45; max-height: 320px; overflow: auto; background: var(--gray-50); border-radius: 8px; padding: 6px 8px; }
+.log .ln { white-space: pre-wrap; word-break: break-all; border-bottom: 1px dashed var(--gray-200); padding: 2px 0; }
+.log .t { color: var(--gray-400); }
+.log .k-event { color: var(--info); font-weight: 700; }
+.log .k-robot { color: var(--primary); font-weight: 700; }
+.log .k-cmd { color: var(--gray-700); font-weight: 700; }
+.log .k-state { color: var(--success); font-weight: 700; }
+.log .k-err { color: var(--danger); font-weight: 700; }
+.json { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 1.35; max-height: 480px; overflow: auto; background: var(--gray-50); border-radius: 8px; padding: 8px; margin: 0; white-space: pre; }
+.summary { font-size: 12.5px; line-height: 1.6; }
+.summary b { font-weight: 800; }
+.summary .q { display: flex; justify-content: space-between; gap: 6px; border-top: 1px dashed var(--gray-200); padding: 2px 0; }
+
+/* SPEC 10절: 통화 체인 · 내일 준비물 · 카메라 프레임 */
+.chip.dim { opacity: .6; }
+.chain { display: inline-flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+textarea { font-family: inherit; font-size: 13px; padding: 7px 10px; border: 1px solid var(--gray-300); border-radius: 10px; width: 100%; resize: vertical; }
+#sup-mic .btn { text-align: left; }
+.sup-list { margin: 6px 0; }
+.sup-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.sup-table th { text-align: left; font-weight: 700; color: var(--gray-600); border-bottom: 1px solid var(--gray-200); padding: 4px 6px; }
+.sup-table td { border-bottom: 1px dashed var(--gray-200); padding: 4px 6px; vertical-align: top; }
+#cam-token { min-width: 0; width: 100px; }
+.cam-preview { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+.cam-preview img { max-width: 320px; max-height: 200px; border-radius: 8px; border: 1px solid var(--gray-200); background: var(--gray-100); }
+
+/* SPEC 16.7 부모 앱(휴대폰) 주소 · 16.3/16.4 dev 입력 */
+.lan-url { display: inline-flex; align-items: baseline; gap: 6px; border: 1px solid var(--primary-tint); background: var(--primary-light); color: var(--text); border-radius: var(--radius-pill); padding: 5px 14px; font-size: 13px; cursor: pointer; }
+.lan-url b { font-weight: 800; color: var(--primary-dark); user-select: all; }
+.lan-url .hint { margin: 0; }
+/* 좁은 창: 글자가 한 자씩 세로로 쪼개지지 않게 — 줄을 바꾸되 낱말은 붙여 둔다 */
+.lan-url { flex-wrap: wrap; max-width: 100%; }
+.lan-url .lbl, .lan-url .hint { white-space: nowrap; }
+.lan-url b { word-break: break-all; }
+.lan-url.copied { border-color: var(--success); background: var(--success-light); }
+.in-num { width: 76px; min-width: 0; font-family: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--gray-300); border-radius: 10px; }

@@ -1,0 +1,22 @@
+# 비밀값·로컬 환경
+.env
+server/.env
+*.local.json
+# Python
+server/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Android
+android/**/build/
+android/**/.gradle/
+android/**/local.properties
+android/**/*.apk
+android/**/.idea/
+# 펌웨어 비밀값
+firmware/**/config.h
+# 기타
+.DS_Store
+server/snapshots/
+# 진단 기록 파일 (SPEC 16.8) — 아이가 한 말이 들어 있다. 이 컴퓨터에만 둔다
+server/logs/

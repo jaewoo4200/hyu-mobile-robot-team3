@@ -1,0 +1,89 @@
+{
+  "_설명": "집에 있는 책 목록 (SPEC 4.4.2). 이 파일이 있으면 코드 기본값(app/book_catalog.py DEFAULT_BOOKS)을 통째로 바꾼다. 틀리면 서버 로그 경고 + 기본값. 리셋하면 다시 읽는다. title=아이에게 말하는 한국어 제목, covers=표지 표기(영어 포함), aliases=말로 부르는 이름, short_aliases=짧은 별명(원하는 말과 같이 있을 때만), kind=printed|english, default_choice=독서 퀴즈 기본 고르기, requestable=아이가 원하면 부모 승인 요청.",
+  "books": [
+    {
+      "id": "around_world",
+      "title": "80일 세계일주",
+      "covers": [
+        "Around the World in Eighty Days",
+        "Around the World in 80 Days",
+        "80일 세계일주",
+        "80일간의 세계일주",
+        "팔십일간의 세계일주"
+      ],
+      "aliases": [
+        "세계일주",
+        "세계 일주",
+        "80일간",
+        "팔십일간",
+        "around the world"
+      ],
+      "short_aliases": [
+        "80일",
+        "팔십일",
+        "팔십 일"
+      ],
+      "author": "쥘 베른 원작 · 어스본 Young Reading(그림 Adam Stower)",
+      "kind": "english",
+      "default_choice": true,
+      "requestable": false,
+      "summary": "런던에 사는 신사 필리어스 포그는 클럽 친구들과 80일 안에 세계를 한 바퀴 돌 수 있다고 내기를 한다. 하인 파스파르투와 함께 배와 기차를 갈아타며 떠나고, 형사 픽스는 포그를 은행 도둑으로 잘못 알고 뒤쫓는다. 인도에서는 코끼리를 타고 숲을 지나다 아우다를 구해 함께 간다. 런던에 돌아와 하루 늦은 줄 알았지만, 해가 뜨는 동쪽으로 돌아서 하루를 벌었다는 걸 알고 내기에서 이긴다."
+    },
+    {
+      "id": "cloud_bread",
+      "title": "구름빵",
+      "covers": [
+        "구름빵"
+      ],
+      "aliases": [
+        "구름 빵"
+      ],
+      "short_aliases": [],
+      "author": "3조 시연판(인쇄본, 쪽수 있음)",
+      "kind": "printed",
+      "default_choice": true,
+      "requestable": false,
+      "summary": "비 오는 아침 고양이 남매가 나뭇가지에 걸린 구름을 가져오고, 엄마가 구름으로 빵을 굽는다. 구름빵을 먹은 남매는 하늘로 둥실 떠올라 버스에 갇힌 아빠에게 빵을 갖다 드린다."
+    },
+    {
+      "id": "santa_kid",
+      "title": "산타가 어렸을 때",
+      "covers": [
+        "When Santa Was a Kid",
+        "산타가 어렸을 때"
+      ],
+      "aliases": [
+        "산타가 어렸을",
+        "산타 어렸을",
+        "산타 책",
+        "when santa"
+      ],
+      "short_aliases": [
+        "산타"
+      ],
+      "author": "Janice Leotti-Bachem 글 · Anthony Lewis 그림(Scholastic Hello Reader! Chapter Book)",
+      "kind": "english",
+      "default_choice": false,
+      "requestable": true,
+      "summary": "산타클로스가 어렸을 때의 이야기를 담은 그림이 있는 영어 초급 읽기책(Hello Reader! Chapter Book)이다. 출판사·도서관 기록에서 줄거리와 장 수는 확인하지 못했다 — 퀴즈는 아이가 기억하는 장면을 자기 말로 말하는 열린 질문으로 한다."
+    },
+    {
+      "id": "watermelon_pool",
+      "title": "수박 수영장",
+      "covers": [
+        "수박 수영장"
+      ],
+      "aliases": [
+        "수박수영장"
+      ],
+      "short_aliases": [
+        "수박"
+      ],
+      "author": "3조 시연판(인쇄본, 쪽수 있음)",
+      "kind": "printed",
+      "default_choice": false,
+      "requestable": true,
+      "summary": "뜨거운 여름날 커다란 수박이 갈라지자 수박 속이 수영장이 된다. 아이들은 수박 속에서 헤엄치고 튜브 대신 까만 수박 씨앗을 타고 논다."
+    }
+  ]
+}

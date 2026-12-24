@@ -1,0 +1,7 @@
+<resources>
+    <!-- 전체 화면 WebView 용 테마: 액션바·상태바 없음 -->
+    <style name="Theme.TemiQuestShell" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowBackground">@android:color/white</item>
+    </style>
+</resources>

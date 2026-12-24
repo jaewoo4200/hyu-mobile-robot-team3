@@ -1,0 +1,15 @@
+{
+  "_comment": "SPEC 4.1 위치 키 → Temi 지도에 저장된 실제 위치 이름. 2026-11-10 팀 Temi(rk3288)에 실제로 저장된 이름에 맞춤: home base, 거실, 장난감1, 장난감2, 장난감3, 위험구역, 입구. 다시 빌드하지 않고 바꾸려면 앱 files/locations.json 덮어쓰기(LocationMap.java 주석). 2026-11-24 test_spot → 「테스트 위치」(사용자가 저장한 시험용 위치) 추가.",
+  "home_base": "home base",
+  "entrance": "입구",
+  "toy_box": "장난감1",
+  "toy_box_side": "장난감2",
+  "toy_box1": "장난감1",
+  "toy_box2": "장난감2",
+  "toy_box3": "장난감3",
+  "reading": "거실",
+  "kitchen_watch": "위험구역",
+  "living": "거실",
+  "child_room": "아이 방",
+  "test_spot": "테스트 위치"
+}

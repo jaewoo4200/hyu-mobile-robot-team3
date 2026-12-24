@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>하원 퀘스트 · 부모 앱</title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <!-- 오래된 웹뷰 대비: flex gap 대체 CSS(styles.nogap.css)를 필요할 때만 이 자리에 넣고 작은 JS 폴리필을 붙인다 (SPEC 10, tools/check_webview_compat.py) -->
+  <script src="../shared/compat.js" data-nogap="styles.nogap.css"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 데스크톱: 가운데 휴대폰 프레임 안에 360×760 캔버스를 scale-to-fit, 휴대폰: 100% 폭 -->
+  <div id="stage">
+    <div id="phone">
+      <div id="app" class="app">
+        <!-- 상태 표시줄(시안의 4:12 · 와이파이 · 배터리) -->
+        <div id="statusbar" class="statusbar" aria-hidden="true">
+          <span class="statusbar-time">4:12</span>
+          <span class="statusbar-notch"></span>
+          <span class="statusbar-icons">
+            <svg width="14" height="12" viewBox="0 0 14 12"><path d="M7 9.5a1.4 1.4 0 1 1 0 2.8 1.4 1.4 0 0 1 0-2.8Zm0-3.3c1.5 0 2.9.6 3.9 1.6l-1.2 1.2A3.9 3.9 0 0 0 7 7.9c-1 0-2 .4-2.7 1.1L3.1 7.8A5.5 5.5 0 0 1 7 6.2Zm0-3.2c2.4 0 4.6.9 6.3 2.6l-1.2 1.2A7.3 7.3 0 0 0 7 4.6c-2 0-3.8.8-5.1 2.1L.7 5.6A8.9 8.9 0 0 1 7 3Z" fill="currentColor"/></svg>
+            <svg width="22" height="12" viewBox="0 0 22 12"><rect x=".5" y=".5" width="18" height="11" rx="3" fill="none" stroke="currentColor"/><rect x="2" y="2" width="15" height="8" rx="2" fill="currentColor"/><rect x="19.5" y="4" width="2" height="4" rx="1" fill="currentColor"/></svg>
+          </span>
+        </div>
+
+        <!-- 화면 본문: app.js가 상태에 따라 채움 -->
+        <main id="screen" class="screen" aria-live="polite"></main>
+
+        <!-- 하단 탭 5개 -->
+        <nav id="tabbar" class="tabbar" aria-label="주요 화면"></nav>
+
+        <!-- 상단 토스트(event notify) -->
+        <div id="toast" class="toast" role="status" hidden></div>
+
+        <!-- 서버 연결 끊김 표시(모서리) -->
+        <div id="conn" class="conn" hidden>연결 끊김</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/shared/ws.js"></script>
+  <!-- 방 공기 카드·라즈베리파이 배터리 줄 (SPEC 20.7·22.2): 글자(shared) → HTML(room_air.js) → app.js 홈이 부른다 -->
+  <script src="/shared/room_air.js"></script>
+  <script src="room_air.js"></script>
+  <!-- Temi 배터리 줄·충전하러 보내기 (SPEC 23.6): 글자(shared/battery.js) → HTML(charge.js) → app.js 홈이 부른다 -->
+  <script src="/shared/battery.js"></script>
+  <script src="charge.js"></script>
+  <!-- 현관 확인 배너·카드 (2026-12-18): 홈·⑦ 맨 위, cmd door_visitor {answer} -->
+  <script src="door_visitor.js"></script>
+  <!-- ⑨ 누르는 동안 움직이는 방향 버튼 · ⑩ Temi에게 영상통화 걸기 (SPEC 26) -->
+  <script src="drive.js"></script>
+  <script src="temi_call.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

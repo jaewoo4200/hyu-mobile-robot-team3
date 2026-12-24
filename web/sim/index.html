@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>하원 퀘스트 Temi · 시뮬레이터</title>
+  <link rel="stylesheet" href="/shared/tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-title">하원 퀘스트 Temi · 운영자 시뮬레이터</div>
+    <!-- SPEC 16.7: 부모 앱을 휴대폰에서 열 주소 (/api/health 의 lan.parent_url, 없으면 숨김). 누르면 복사한다 -->
+    <button class="lan-url" id="lan-parent" type="button" hidden title="휴대폰이 이 컴퓨터와 같은 Wi-Fi 일 때만 열려요. 누르면 주소를 복사해요.">
+      <span class="lbl">부모 앱(휴대폰) 주소</span> <b id="lan-parent-url"></b> <span class="hint" id="lan-parent-note">눌러서 복사</span>
+    </button>
+    <div class="topbar-status">
+      <span class="chip" id="chip-phase">phase: -</span>
+      <span class="chip" id="chip-overlay">overlay: -</span>
+      <span class="chip" id="chip-robot">robot: -</span>
+      <span class="chip" id="chip-llm">llm: -</span>
+      <span class="chip" id="chip-game" title="가위바위보·묵찌빠 (SPEC 19): 종류·판·점수·공격·마지막 판">game: -</span>
+      <span class="chip" id="chip-hand" title="SPEC 21.3: 라즈베리파이 서보 손(pi/rps_hand.py)이 /ws?role=hand 로 붙었는지 — /api/health 의 hand_connected 를 5초마다 본다">손 장치: -</span>
+      <span class="chip chip-conn" id="chip-conn">연결 중…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- 왼쪽: 입력 패널 -->
+    <section class="panels">
+
+      <!-- (1) 시나리오 리셋 -->
+      <div class="panel">
+        <h2>1. 시나리오 리셋 <small>POST /api/reset?scenario=</small></h2>
+        <div class="row">
+          <button class="btn" data-reset="normal">normal (관찰 ok)</button>
+          <button class="btn" data-reset="occlusion">occlusion (정면 가림→측면 ok)</button>
+          <button class="btn" data-reset="missing_toy">missing_toy (3번 상자 장난감 바닥·미발견)</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-success" data-clear="sim_clear_safety" title="긴급·충격·안전 모드·주방 안내·연습 벨만 푼다. 점수·퀘스트·현관 확인·통화는 그대로">안전 상황만 풀기</button>
+          <button class="btn btn-success" data-clear="sim_clear_all" title="안전 + 현관 확인·통화 화면·가위바위보·쉬는 시간·로봇 이동을 풀고, 하던 퀘스트는 보류로 고르기 화면에. 점수·끝낸 퀘스트는 그대로">걸린 상황 모두 풀기 (점수 유지)</button>
+        </div>
+        <div class="hint" id="reset-result"></div>
+      </div>
+
+      <!-- (2) 사람 감지 · 문 -->
+      <div class="panel">
+        <h2>2. 사람 감지 · 문 센서</h2>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="tg-person"> 사람 감지 (안전 단어 조건만) <code>person_detected</code></label>
+          <label class="toggle"><input type="checkbox" id="tg-door-entrance"> 현관문 열림 = 귀가 맞이 (아이가 있으면 현관 확인) <code>door entrance</code></label>
+          <label class="toggle danger"><input type="checkbox" id="tg-door-kitchen"> 주방 안전문 열림 <code>door kitchen</code></label>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" id="btn-child-detected">child_detected 직접 보내기 (귀가 맞이 손으로)</button>
+        </div>
+        <!-- 현관 확인 door_visitor (2026-12-18): 아이가 있을 때 현관문이 열리면 — 부모 앱 대신 답하기 (role=sim) -->
+        <div class="row">
+          <span class="lbl">현관 확인:</span> <span class="chip" id="dv-status">-</span>
+          <button class="btn btn-sm btn-success" data-dv-answer="home">부모: 제가 왔어요 <code>door_visitor {answer:home}</code></button>
+          <button class="btn btn-sm btn-danger" data-dv-answer="not_home">부모: 아니에요 <code>not_home</code></button>
+          <button class="btn btn-sm" data-dv-answer="clear">부모: 경계 풀기 <code>clear</code></button>
+        </div>
+        <!-- SPEC 16.3 안전 단어 · 16.4 날 봐: 서버 값 표시 + Temi 대신 보내는 dev 버튼 (role=temi) -->
+        <div class="row">
+          <span class="lbl">safety.person_sensor:</span> <span class="chip" id="sf-person-sensor">-</span>
+          <span class="lbl">person_present:</span> <span class="chip" id="sf-person-present">-</span>
+          <span class="lbl">word_prompt_until:</span> <span class="chip" id="sf-word-prompt">-</span>
+          <span class="lbl">robot.wake:</span> <span class="chip" id="rb-wake">-</span>
+        </div>
+        <div class="row dev-row">
+          <span class="lbl">dev · Temi 대신 (role=temi):</span>
+          <button class="btn btn-sm" data-person-sensor="on">감지기 켜짐 <code>person_sensor {available:true}</code></button>
+          <button class="btn btn-sm" data-person-sensor="off">감지기 꺼짐 <code>{available:false}</code></button>
+          <label class="lbl">"헤이 테미" 방향(도) <input type="number" id="in-wake-dir" value="120" min="0" max="359" step="10" class="in-num"></label>
+          <button class="btn btn-sm" id="btn-wake-heard"><code>wake_heard</code> 보내기</button>
+        </div>
+        <!-- SPEC 17 카메라 사람 인식: Pi 웹캠 영상을 서버가 분석 → 앞에 아이가 있음(대화 지표)만. 귀가 맞이는 현관문으로만 (2026-12-18) -->
+        <div class="row">
+          <span class="lbl">카메라 사람 인식 (대화 지표):</span> <span class="chip" id="cp-present">-</span>
+          <label class="toggle"><input type="checkbox" id="tg-cp-preview"> Temi 화면 미리보기 <code>preview</code></label>
+          <a class="btn btn-sm" href="/api/camera/person.jpg" target="_blank" rel="noopener">검출 상자 그림 보기</a>
+        </div>
+        <p class="hint">귀가 맞이는 「현관문 열림」(닫힘 → 열림, 대기 중)으로만 시작한다 — 사람 감지·카메라는 귀가 맞이를 시작하지 않는다(2026-12-18). 다시 하려면 리셋 뒤 현관문을 닫았다가 연다. 안전 단어는 감지기가 <b>on</b> 이고 사람이 안 보일 때만 무시한다(unknown·off 면 센다). 1회째에 Temi 화면 위쪽 띠가 20초 뜬다. wake_heard 뒤 12초 안에 "날 봐"(7번 패널)를 보내면 로봇 동작 look 에 turn 각도가 붙는다. 센서 없이 I5~I7(주방 안전문·나왔어)은 위 「주방 안전문 열림」과 7번의 「나왔어」로 시험한다.</p>
+      </div>
+
+      <!-- (3) RFID 받침 -->
+      <div class="panel">
+        <h2>3. RFID 받침 (박스 3개) <small>rfid(reader_id, tag_uid, present)</small></h2>
+        <p class="hint">장난감 칩을 박스로 끌어다 놓거나, 박스의 셀렉트로 올리기/내리기. tag_uid는 /api/state의 toys에서 읽음.</p>
+        <div class="rfid">
+          <div class="toy-pool dropzone" id="toy-pool" data-reader="pool">
+            <div class="dz-title">받침 밖 (바닥·손)</div>
+            <div class="chips" id="pool-chips"></div>
+          </div>
+          <div class="boxes" id="boxes"></div>
+        </div>
+      </div>
+
+      <!-- (4) 충격 -->
+      <div class="panel">
+        <h2>4. 충격 센서 <small>impact {g}</small></h2>
+        <div class="row">
+          <button class="btn" data-impact="1.0">가볍게 1.0g</button>
+          <button class="btn btn-danger" data-impact="3.0">세게 3.0g</button>
+          <button class="btn btn-danger" data-impact="7.0">아주 세게 7.0g (큰 충격)</button>
+          <span class="hint" id="impact-info"></span>
+        </div>
+      </div>
+
+      <!-- (5) 카메라 플래그 -->
+      <div class="panel">
+        <h2>5. 카메라 플래그 <small>camera_flags</small></h2>
+        <div class="row">
+          <label class="toggle"><input type="checkbox" id="cf-front"> 정면 가림 <code>occluded_front</code></label>
+          <label class="toggle"><input type="checkbox" id="cf-side"> 측면 가림 <code>occluded_side</code></label>
+        </div>
+        <div class="row">
+          <span class="lbl">바닥 장난감 <code>floor_toy_ids</code>:</span>
+          <span id="cf-floor"></span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" id="btn-camera-send">camera_flags 보내기</button>
+          <label class="toggle"><input type="checkbox" id="cf-auto" checked> 바꿀 때마다 자동 전송</label>
+        </div>
+      </div>
+
+      <!-- (6) 책 제시 -->
+      <div class="panel">
+        <h2>6. 책 제시 <small>present_book {title}</small></h2>
+        <div class="row">
+          <select id="sel-book">
+            <option value="구름빵">구름빵 (기본 고르기 · 인쇄본)</option>
+            <option value="Around the World in Eighty Days">Around the World in Eighty Days (기본 고르기 · 80일 세계일주)</option>
+            <option value="수박 수영장">수박 수영장 (원하면 승인 · 인쇄본)</option>
+            <option value="When Santa Was a Kid">When Santa Was a Kid (원하면 승인 · 산타가 어렸을 때)</option>
+            <option value="모르는 책">모르는 책</option>
+          </select>
+          <button class="btn" id="btn-present-book">표지 보여주기</button>
+          <button class="btn" id="btn-cover-skip" title="cover_skip — 표지 단계에서 확인 없이 고른 책으로 퀴즈 (SPEC 4.4.4)">그냥 시작</button>
+        </div>
+      </div>
+
+      <!-- (7) 아이 음성 -->
+      <div class="panel">
+        <h2>7. 아이 음성 <small>mic_text {text}</small></h2>
+        <form class="row" id="form-mic">
+          <input type="text" id="in-mic" placeholder="아이가 말한 내용을 입력" autocomplete="off">
+          <button class="btn" type="submit">보내기</button>
+        </form>
+        <div class="row" id="mic-quick">
+          <button class="btn btn-sm" data-mic="독서부터 할래">독서부터 할래</button>
+          <button class="btn btn-sm" data-mic="장난감부터 할래">장난감부터 할래</button>
+          <button class="btn btn-sm" data-mic="좋아">좋아</button>
+          <button class="btn btn-sm" data-mic="하기 싫어">하기 싫어</button>
+          <button class="btn btn-sm" data-mic="피곤해">피곤해</button>
+          <button class="btn btn-sm" data-mic="못 찾겠어">못 찾겠어</button>
+          <button class="btn btn-sm" data-mic="다 읽었어">다 읽었어</button>
+          <button class="btn btn-sm" data-mic="넣었어" title="챙기기 퀘스트 완료(pack_done 대신 말로)">넣었어</button>
+          <button class="btn btn-sm" data-mic="응" title="제안·선택지 YES">응</button>
+          <button class="btn btn-sm" data-mic="아니" title="제안·선택지 NO">아니</button>
+          <button class="btn btn-sm" data-mic="엄마가 이거 다른 데 두라고 했는데" title="SPEC 10.9 통화 제안(pending_offer) 시험">엄마가 이거 다른 데 두라고 했는데</button>
+          <button class="btn btn-sm" data-mic="배고파" title="기분 hungry">배고파</button>
+          <button class="btn btn-sm" data-mic="나왔어" title="SPEC 13.2 주방 안전문: 나왔어 (danger_out)">나왔어</button>
+          <button class="btn btn-sm btn-danger" data-mic="살려주세요">살려주세요</button>
+        </div>
+        <div class="row" id="mic-commands" title="SPEC 12 말로 시키기 — 멈춰·날 봐·돌아·고개·남은 거·다시 말해·여러 곳 순서대로(12.6)는 규칙으로 바로, 그 밖의 이동은 converse">
+          <span class="lbl">명령:</span>
+          <button class="btn btn-sm" data-mic="멈춰">멈춰</button>
+          <button class="btn btn-sm" data-mic="날 봐">날 봐</button>
+          <button class="btn btn-sm" data-mic="한 바퀴 돌아">한 바퀴 돌아</button>
+          <button class="btn btn-sm" data-mic="고개 들어">고개 들어</button>
+          <button class="btn btn-sm" data-mic="거실로 가">거실로 가</button>
+          <button class="btn btn-sm" data-mic="입구로 갔다가 다시 와">입구로 갔다가 다시 와</button>
+          <button class="btn btn-sm" data-mic="장난감 1번, 2번, 3번 순서대로 순찰 돌아줘" title="SPEC 12.6 여러 곳을 순서대로 (route) — 규칙으로 바로">1·2·3번 순찰 돌아줘</button>
+          <button class="btn btn-sm" data-mic="거실 갔다가 입구 갔다가 다시 와" title="SPEC 12.6 route + 돌아오기(back)">거실→입구→다시 와</button>
+          <button class="btn btn-sm" data-mic="이리 와">이리 와</button>
+          <button class="btn btn-sm" data-mic="남은 거 뭐 있어">남은 거 뭐 있어</button>
+          <button class="btn btn-sm" data-mic="다시 말해 줘">다시 말해 줘</button>
+        </div>
+        <div class="row">
+          <span class="lbl">퀴즈 정답 예시:</span>
+          <span id="quiz-answers"><span class="hint">퀴즈 진행 중일 때 표시</span></span>
+        </div>
+      </div>
+
+      <!-- (8) 112 역할 휴대폰 -->
+      <div class="panel panel-phone">
+        <h2>8. 112 역할 휴대폰</h2>
+        <div class="phone">
+          <div class="phone-stage" id="em-stage">대기 (emergency.active=false)</div>
+          <div class="phone-detail" id="em-detail"></div>
+          <div class="row">
+            <button class="btn btn-success" id="btn-em-accept" disabled>받기 <code>call_answer</code> (role=caller)</button>
+            <button class="btn btn-danger" id="btn-em-end" disabled>통화 종료 <code>end_emergency</code></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- (9) 부모 통화 응답 -->
+      <div class="panel">
+        <h2>9. 부모 통화 응답 <small>call_answer {accept} — 지금 거는 사람(call.with)에 대한 응답 (role=parent, REST)</small></h2>
+        <div class="row">
+          <span class="lbl">call.status:</span> <span class="chip" id="call-status">none</span>
+          <button class="btn btn-success" id="btn-call-accept">받기</button>
+          <button class="btn btn-danger" id="btn-call-decline">거절</button>
+          <button class="btn btn-sm" id="btn-call-end">끊기 <code>end_call</code></button>
+        </div>
+        <div class="row">
+          <span class="lbl">지금 거는 곳:</span> <span class="chip" id="call-with">-</span>
+          <span class="lbl">체인:</span> <span id="call-chain" class="chain"><span class="hint">-</span></span>
+        </div>
+        <div class="hint" id="call-rec"></div>
+        <!-- SPEC 15 실제 영상통화 (Temi 텔레프레즌스) -->
+        <div class="row">
+          <span class="lbl">call.native:</span> <span class="chip" id="call-native">-</span>
+          <span class="lbl">call.attempt:</span> <code id="call-attempt">-</code>
+        </div>
+        <div class="row">
+          <span class="lbl">연락처 <code>set_call_contact</code>:</span>
+          <label class="lbl">엄마 <select id="sel-contact-parent"></select></label>
+          <label class="lbl"><span id="lbl-contact-second">둘째</span> <select id="sel-contact-second"></select></label>
+          <span class="hint" id="call-available">available: -</span>
+        </div>
+        <div class="row dev-row">
+          <span class="lbl">dev · Temi 대신 <code>call_native</code> (role=temi, 지금 call.attempt):</span>
+          <button class="btn btn-sm" data-native="dialing">dialing</button>
+          <button class="btn btn-sm btn-success" data-native="STARTED">STARTED (받음)</button>
+          <button class="btn btn-sm btn-danger" data-native="DECLINED">DECLINED (거절)</button>
+          <button class="btn btn-sm" data-native="ENDED">ENDED (끝/부재)</button>
+          <button class="btn btn-sm" data-native="failed">failed</button>
+          <button class="btn btn-sm" data-native="incoming">incoming (걸려 옴)</button>
+        </div>
+        <!-- SPEC 26 부모가 시킨 실제 통화 · 방향 조작이 볼 앱 정보 흉내 -->
+        <div class="row dev-row">
+          <span class="lbl">dev · 로봇 화면 흉내 <code>bridge_info</code> (role=temi):</span>
+          <button class="btn btn-sm" data-bridge="0.7">앱 0.7</button>
+          <button class="btn btn-sm" data-bridge="0.6">옛 앱 0.6 (방향 조작 없음)</button>
+          <button class="btn btn-sm btn-primary" id="btn-parent-call">Temi에게 영상통화 걸기 <code>parent_call</code> (role=parent)</button>
+          <span class="chip" id="bridge-info">bridge: -</span> <span class="chip" id="drive-info">drive: -</span>
+        </div>
+        <p class="hint">실기기 없이 실제 통화 흐름을 시험하는 dev 전용 버튼. dialing 은 새 세션 id(sim-…)를 만들고, 나머지는 call.native.session 을 쓴다.</p>
+      </div>
+
+      <!-- (13) 날씨 (SPEC 14) -->
+      <div class="panel">
+        <h2>13. 날씨 <small>state.weather · weather_refresh {}</small></h2>
+        <div class="row">
+          <span class="chip" id="wx-status">-</span>
+          <span id="wx-line" class="hint">-</span>
+          <button class="btn btn-sm" id="btn-wx-refresh">날씨 새로 고침 <code>weather_refresh</code></button>
+        </div>
+      </div>
+
+      <!-- (14) 방 공기 · 공기청정기 (SPEC 20): 문 패널 보드(PM2008M·SHT31)가 보내는 값을 대신 넣고, mock 플러그를 시험한다 (sim/room_air.js) -->
+      <div class="panel">
+        <h2>14. 방 공기 · 공기청정기 <small>env_reading {pm25, pm10, temp?, hum?} · purifier_set {on} · set_plug_mock {fail?, power_w?}</small></h2>
+        <div class="row">
+          <span class="chip" id="air-status">room_air: -</span>
+          <span id="air-line" class="hint">-</span>
+        </div>
+        <form class="row" id="form-air">
+          <label class="lbl">PM2.5 <input type="number" id="in-pm25" value="41" min="0" max="1000" step="1" class="in-num"></label>
+          <label class="lbl">PM10 <input type="number" id="in-pm10" value="55" min="0" max="1000" step="1" class="in-num"></label>
+          <label class="lbl">온도 <input type="number" id="in-temp" value="23.4" min="-20" max="60" step="0.1" class="in-num"></label>
+          <label class="lbl">습도 <input type="number" id="in-hum" value="41" min="0" max="100" step="1" class="in-num"></label>
+          <button class="btn btn-sm" type="submit">보내기 <code>env_reading</code></button>
+          <button class="btn btn-sm btn-danger" type="button" id="btn-air-bad2" title="PM2.5 60 · PM10 90 (나쁨)을 연속 2번 — 공기청정기가 꺼져 있으면 자동으로 켠다 (20.4)">나쁨 2번 보내기</button>
+          <button class="btn btn-sm btn-success" type="button" id="btn-air-good" title="PM2.5 8 · PM10 20 (좋음) — 자동으로 켠 것은 좋음이 10분 넘게 이어지면 끈다">좋음 보내기</button>
+        </form>
+        <!-- 방 온습도 행동 (SPEC 20.15): 시뮬레이터 값은 60초 대신 연속 2번이면 말한다 (종류마다 1시간에 한 번) -->
+        <div class="row">
+          <span class="lbl">온습도 2번:</span>
+          <button class="btn btn-sm" type="button" data-climate="dry" title="23℃ · 습도 25% — 건조">건조 25%</button>
+          <button class="btn btn-sm" type="button" data-climate="humid" title="24℃ · 습도 75% — 눅눅 (바깥 공기가 좋음·보통일 때만 말함)">눅눅 75%</button>
+          <button class="btn btn-sm" type="button" data-climate="hot" title="29℃ · 습도 45% — 더움">더움 29℃</button>
+          <button class="btn btn-sm" type="button" data-climate="cold" title="17℃ · 습도 45% — 추움">추움 17℃</button>
+          <span id="climate-line" class="hint">-</span>
+        </div>
+        <div class="row">
+          <span class="lbl">공기청정기:</span> <span class="chip" id="pur-status">-</span>
+          <span id="pur-line" class="hint">-</span>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm btn-success" id="btn-pur-on">켜기 <code>purifier_set {on:true}</code></button>
+          <button class="btn btn-sm" id="btn-pur-off">끄기 <code>{on:false}</code></button>
+          <label class="lbl">mock 플러그 응답
+            <select id="sel-plug-fail">
+              <option value="none">정상</option>
+              <option value="unreachable">응답 실패 (unreachable)</option>
+              <option value="auth">계정 오류 (auth)</option>
+            </select>
+          </label>
+          <label class="toggle"><input type="checkbox" id="tg-plug-idle"> 공기청정기 대기(0 W) <code>power_w</code></label>
+        </div>
+        <p class="hint">mock 플러그(<code>PLUG_PROVIDER=mock</code>)일 때만 응답 실패·계정 오류·대기(0 W)가 듣는다. 계정 오류가 한 번 나면 서버를 다시 켜기 전까지 다시 시도하지 않는다(20.6). 판단은 서버 규칙 — 등급은 14.2 구간의 나쁜 쪽.</p>
+      </div>
+
+      <!-- (15) 라즈베리파이 UPS (SPEC 22): pi/ups_status.py 가 보내는 값을 대신 넣는다 (sim/room_air.js) -->
+      <div class="panel">
+        <h2>15. 라즈베리파이 UPS <small>ups_reading {battery_mv, input_mv, current_ma, charging, low, fail}</small></h2>
+        <div class="row">
+          <span class="chip" id="ups-status">-</span>
+          <span id="ups-line" class="hint">-</span>
+        </div>
+        <div class="row">
+          <label class="lbl">배터리 mV <input type="number" id="in-ups-mv" value="8100" min="0" max="20000" step="10" class="in-num"></label>
+          <label class="toggle"><input type="checkbox" id="tg-ups-charging" checked> 충전 중 (입력 5.1 V)</label>
+          <label class="toggle"><input type="checkbox" id="tg-ups-low"> 배터리 낮음 <code>low</code></label>
+          <button class="btn btn-sm" id="btn-ups-send">가짜 값 보내기 <code>ups_reading</code></button>
+        </div>
+        <p class="hint">퍼센트는 서버가 7400 mV → 0 %, 8400 mV → 100 % 로 어림한다(대략값). 10분 넘게 값이 없으면 "UPS 정보 없음".</p>
+      </div>
+
+      <!-- (16) Temi 배터리 · 충전하러 보내기 (SPEC 23): Temi 화면(브리지 0.6)이 보내는 값을 대신 넣는다 (sim/battery.js) -->
+      <div class="panel">
+        <h2>16. Temi 배터리 · 충전 <small>battery {level, charging} · send_to_charge {} · robot.battery · robot.charge_pending</small></h2>
+        <div class="row">
+          <span class="chip" id="batt-status">battery: -</span>
+          <span id="batt-line" class="hint">-</span>
+        </div>
+        <div class="row">
+          <label class="lbl">배터리 % <input type="number" id="in-batt-level" value="54" min="0" max="100" step="1" class="in-num"></label>
+          <label class="toggle"><input type="checkbox" id="tg-batt-charging"> 충전 중 <code>charging</code></label>
+          <button class="btn btn-sm" id="btn-batt-send">가짜 값 보내기 <code>battery</code></button>
+          <button class="btn btn-sm btn-danger" id="btn-batt-low" title="level 15 · charging false — AUTO_CHARGE_LEVEL(기본 15) 이하라 서버가 스스로 충전하러 보낸다 (23.5)">15% 보내기</button>
+          <button class="btn btn-sm btn-success" id="btn-batt-dock" title="지금 칸의 % 로 charging true — 홈베이스 충전대에 붙은 것처럼">충전대에 붙음</button>
+        </div>
+        <div class="row">
+          <button class="btn btn-sm" id="btn-send-charge">충전하러 보내기 <code>send_to_charge</code></button>
+        </div>
+        <p class="hint">하던 일(퀘스트·게임·대답 대기)이 있으면 서버가 <code>charge_pending</code> 으로 미뤘다가 화면이 비면 홈베이스로 보낸다. 안전 화면·통화·원격 조종 중에는 거절(로그에 사유). 실제 Temi 화면이 붙어 있으면 5분 넘게 묵은 값은 진짜 값으로 다시 바뀐다.</p>
+      </div>
+
+      <!-- 기타: 로봇 이동 완료 수동 보고 -->
+      <div class="panel">
+        <h2>10. 로봇 이동 보고 <small>robot_arrived / robot_failed</small></h2>
+        <p class="hint">서버가 <code>robot goto</code>를 보내면 아래에 표시된다. Temi 화면이 없을 때 여기서 도착을 대신 보고한다.</p>
+        <div class="row">
+          <span class="lbl">마지막 robot 메시지:</span> <span id="robot-last" class="hint">-</span>
+        </div>
+        <div class="row">
+          <select id="sel-location"></select>
+          <button class="btn btn-sm" id="btn-arrived">robot_arrived</button>
+          <button class="btn btn-sm btn-danger" id="btn-failed">robot_failed</button>
+        </div>
+      </div>
+
+      <!-- (11) 내일 준비물 (SPEC 10.3) -->
+      <div class="panel">
+        <h2>11. 내일 준비물 <small>mic_text (listen 단계에서 transcript 에 이어 붙음) · supplies_text {text}</small></h2>
+        <div class="row">
+          <span class="lbl">supplies.step:</span> <span class="chip" id="sup-step">-</span>
+          <span class="lbl">source:</span> <span class="hint" id="sup-source">-</span>
+          <span class="lbl">told_at:</span> <span class="hint" id="sup-told">-</span>
+        </div>
+        <p class="hint">Temi 화면에서 "말로 알려 줄게"를 고른 뒤(step=listen) 아래 문장을 보내면 서버가 transcript 에 이어 붙인다. 다 말했으면 "다 했어"(말) 또는 Temi 화면의 [다 했어] 버튼(<code>supplies_done_talking</code>).</p>
+        <div class="row" id="sup-mic">
+          <button class="btn btn-sm" data-mic="선생님이 내일 크레파스랑 물감 가져오래. 그리고 내일은 체육복 입고 오래.">선생님이 내일 크레파스랑 물감 가져오래. 그리고 내일은 체육복 입고 오래.</button>
+          <button class="btn btn-sm" data-mic="내일 줄넘기랑 물통 가져가야 해.">줄넘기·물통</button>
+          <button class="btn btn-sm" data-mic="내일은 현장학습이라 도시락 싸 오래.">도시락(공지)</button>
+          <button class="btn btn-sm" data-mic="다 했어">다 했어</button>
+        </div>
+        <div class="row">
+          <textarea id="in-sup-text" rows="3" placeholder="알림장 글 (알림장 사진 대신)">[알림장] 내일 미술 시간에 물감과 붓을 가져오세요. 바깥 놀이가 있으니 체육복을 입고 오세요.</textarea>
+        </div>
+        <div class="row">
+          <button class="btn" id="btn-sup-text">supplies_text 보내기 <small class="hint">(알림장 사진 대신)</small></button>
+        </div>
+        <div class="sup-list" id="sup-items"><span class="hint">준비물 없음</span></div>
+        <div class="hint" id="sup-transcript"></div>
+      </div>
+
+      <!-- (12) 카메라 프레임 (SPEC 10.7) -->
+      <div class="panel">
+        <h2>12. 카메라 프레임 <small>POST /api/camera/frame (JPEG 본문, X-Device-Token) · GET /api/camera/latest.jpg</small></h2>
+        <div class="row">
+          <input type="file" id="cam-file" accept="image/jpeg">
+          <label class="lbl">토큰 <input type="text" id="cam-token" value="change-this-token" class="in-token"></label>
+          <button class="btn" id="btn-cam-send" disabled>프레임 보내기</button>
+          <label class="toggle"><input type="checkbox" id="cam-repeat"> 1초마다 다시 보내기</label>
+        </div>
+        <p class="hint">서버는 최근 3초 이내 프레임만 latest.jpg 로 준다. 표지 단계에서는 서버가 이 프레임으로 book_cover 를 직접 처리한다(2.5초 간격).</p>
+        <div class="hint" id="cam-result">-</div>
+        <div class="cam-preview">
+          <img id="cam-latest" alt="GET /api/camera/latest.jpg" hidden>
+          <span class="hint" id="cam-latest-info">latest.jpg: 아직 안 받음</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 오른쪽: 상태·로그 -->
+    <aside class="side">
+      <details class="panel" open>
+        <summary>이벤트 로그 <button class="btn btn-sm" id="btn-log-clear" type="button">지우기</button></summary>
+        <div class="log" id="log"></div>
+      </details>
+      <details class="panel">
+        <summary>상태 JSON (/ws state 스냅샷)</summary>
+        <div class="row">
+          <button class="btn btn-sm" id="btn-state-refresh" type="button">GET /api/state 다시 받기</button>
+          <button class="btn btn-sm" id="btn-state-copy" type="button">복사</button>
+        </div>
+        <pre class="json" id="state-json">(아직 상태 없음)</pre>
+      </details>
+      <details class="panel" open>
+        <summary>요약</summary>
+        <div class="summary" id="summary"></div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="/shared/ws.js"></script>
+  <script src="/shared/game.js"></script>
+  <script src="/shared/room_air.js"></script>
+  <script src="room_air.js"></script>
+  <script src="/shared/battery.js"></script>
+  <script src="battery.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

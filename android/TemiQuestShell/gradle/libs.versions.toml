@@ -1,0 +1,16 @@
+# 5th_week(수업 프로젝트)와 동일한 AGP 버전을 사용해 로컬 Gradle 캐시를 재사용한다
+[versions]
+agp = "9.4.1"
+appcompat = "1.6.1"
+material = "1.5.0"
+constraintlayout = "2.1.4"
+temiSdk = "0.10.80"
+
+[libraries]
+appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
+temi-sdk = { group = "com.robotemi", name = "sdk", version.ref = "temiSdk" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

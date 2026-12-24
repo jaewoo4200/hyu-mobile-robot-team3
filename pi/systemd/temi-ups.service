@@ -1,0 +1,21 @@
+# 하원 퀘스트 Temi · UPS 배터리 → 서버 (SPEC 22). 설치: sudo bash install_services.sh
+# 서버 주소·토큰은 temi.env 의 SERVER_URL·DEVICE_TOKEN. UPS 레지스터는 읽기만 한다.
+[Unit]
+Description=Temi quest UPS battery report (ups_status.py)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=team3
+Group=team3
+SupplementaryGroups=video gpio i2c
+WorkingDirectory=/home/team3/temi-quest
+EnvironmentFile=/home/team3/temi-quest/temi.env
+ExecStart=/home/team3/temi-quest/venv/bin/python -u /home/team3/temi-quest/ups_status.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

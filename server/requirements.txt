@@ -1,0 +1,17 @@
+# 서버 실행에 필요한 패키지 (.venv 에 이미 설치됨). 설치: uv pip install -r requirements.txt
+fastapi
+uvicorn[standard]
+anthropic>=2.0
+python-dotenv
+pydantic>=2
+pillow
+websockets
+httpx
+pytest
+pytest-asyncio
+# 선택: Firebase RTDB 미러 (FIREBASE_DATABASE_URL 설정 시에만 필요)
+# firebase-admin
+# 선택: 카메라 사람 인식 (SPEC 17). OpenCV 5 에는 내장 검출기(Haar·HOG)가 없어 4.x 를 쓴다. 없으면 사람 인식만 꺼진다.
+opencv-python-headless<5
+# 공기청정기 스마트플러그 Tapo P110M (SPEC 20.9). PLUG_PROVIDER=tapo 일 때만 import 한다 — 오류 글로 갈래를 나누므로 버전을 고정한다.
+tapo==0.13.0

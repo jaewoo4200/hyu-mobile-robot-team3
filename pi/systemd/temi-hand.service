@@ -1,0 +1,25 @@
+# 하원 퀘스트 Temi · 가위바위보 서보 손 (SPEC 21.4). 설치: sudo bash install_services.sh
+# 서버 주소는 temi.env 의 SERVER_URL. 서보 펄스·핀을 맞춘 값은 hand.env (없어도 된다, 예: HAND_DOWN_US=rock=650,paper=580).
+# 보조배터리 깨우기(선택, SPEC 21.8)도 hand.env: HAND_KEEPALIVE_GPIO=26 (비우면 끔) · HAND_KEEPALIVE_EVERY_SEC · HAND_KEEPALIVE_ON_SEC.
+#   멈출 때 SIGTERM 을 받으면 부하 핀을 LOW 로 두고 놓는다 (README 7절).
+# lgpio 는 작업 폴더에 FIFO 를 만들므로 WorkingDirectory 는 team3 가 쓸 수 있는 폴더여야 한다.
+[Unit]
+Description=Temi quest RPS servo hand (rps_hand.py)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=team3
+Group=team3
+SupplementaryGroups=video gpio i2c
+WorkingDirectory=/home/team3/temi-quest
+EnvironmentFile=/home/team3/temi-quest/temi.env
+EnvironmentFile=-/home/team3/temi-quest/hand.env
+ExecStart=/home/team3/temi-quest/venv/bin/python -u /home/team3/temi-quest/rps_hand.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

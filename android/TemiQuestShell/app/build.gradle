@@ -1,0 +1,38 @@
+// Temi SDK 0.10.80 WebView 래퍼 · 수업 프로젝트(5th_week)와 동일 스택(Java, minSdk 23, target/compileSdk 33)
+plugins {
+    alias(libs.plugins.android.application)
+}
+
+android {
+    namespace 'com.temiquest.shell'
+    compileSdk {
+        version = release(33)
+    }
+
+    defaultConfig {
+        applicationId "com.temiquest.shell"
+        minSdk 23
+        targetSdk 33
+        versionCode 1
+        versionName "0.1"
+    }
+
+    buildTypes {
+        release {
+            optimization {
+                enable false
+            }
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_11
+        targetCompatibility JavaVersion.VERSION_11
+    }
+}
+
+dependencies {
+    implementation libs.appcompat
+    implementation libs.material
+    implementation libs.constraintlayout
+    implementation libs.temi.sdk
+}

@@ -1,0 +1,22 @@
+# 하원 퀘스트 Temi · USB 웹캠 → 서버 (SPEC 10.7·17, 자동 시작은 SPEC 21.4). 설치: sudo bash install_services.sh
+# 서버 주소·토큰은 temi.env 의 SERVER_URL·DEVICE_TOKEN (install_services.sh 가 server_url·device_token 파일에서 만든다, 600 권한).
+# camera_push.py 가 env 에서 읽는다 — ExecStart 에 ${DEVICE_TOKEN} 을 쓰면 명령줄(ps·/proc·systemctl status)로 토큰이 보인다.
+[Unit]
+Description=Temi quest camera push (camera_push.py)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=team3
+Group=team3
+SupplementaryGroups=video gpio i2c
+WorkingDirectory=/home/team3/temi-quest
+EnvironmentFile=/home/team3/temi-quest/temi.env
+ExecStart=/home/team3/temi-quest/venv/bin/python -u /home/team3/temi-quest/camera_push.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

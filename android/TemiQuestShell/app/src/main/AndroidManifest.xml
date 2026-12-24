@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- 서버(HTTP/WS) 접속, 마이크·카메라는 WebView getUserMedia 용 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+
+    <application
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:usesCleartextTraffic="true"
+        android:theme="@style/Theme.TemiQuestShell">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:screenOrientation="landscape"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!--
+          Temi 런처 통합 메타데이터. 이름은 SDK 0.10.80 의 com.robotemi.sdk.constants.SdkConstants 상수로 확인함.
+          - SKILL: 5th_week 와 동일. Temi 홈 화면 앱 목록에 표시된다.
+          - KIOSK: Temi 설정 > 앱 > 키오스크 모드에서 이 앱을 고를 수 있게 한다 (고르면 부팅 시 자동 실행).
+          - OPEN_WITHOUT_INTERNET: Temi 가 인터넷 없이(로컬 Wi-Fi 만) 켜져 있어도 앱 실행 허용.
+          - UI_MODE 1 = FULLSCREEN (상단 바 숨김). 실기기에서 적용 여부는 미검증.
+          - PERMISSIONS: Robot.requestPermissions() 는 이 메타데이터에 적힌 권한 값만 런처에 요청한다
+            (AAR 바이트코드 확인: 없으면 "There is no valid permission in metadata" 로그만 남기고 return).
+            사람 감지(setDetectionModeOn)에 Settings 권한이 필요할 수 있어 미리 선언한다. 값 문자열은 Permission.SETTINGS.getValue().
+        -->
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.SKILL"
+            android:value="@string/app_name" />
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.PERMISSIONS"
+            android:value="com.robotemi.permission.settings" />
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.KIOSK"
+            android:value="TRUE" />
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.OPEN_WITHOUT_INTERNET"
+            android:value="TRUE" />
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.UI_MODE"
+            android:value="1" />
+        <!--
+          2026-11-10 실기기: "Hey temi" 를 부르면 Temi 자체 비서(NLU·대화 화면)와 우리 음성 인식이 겹쳤다.
+          - OVERRIDE_NLU: Temi 가 알아들은 말을 자기 NLU 로 처리하지 않고 우리 앱(onAsrResult)으로만 넘긴다(앱이 앞에 있을 때).
+          - OVERRIDE_CONVERSATION_LAYER: Temi 대화 화면(듣기 막대·답변 카드)을 띄우지 않는다. 듣는 중 표시는 우리 화면이 한다.
+          적용 여부는 실기기에서 확인한다. 안 되면 키오스크 앱 지정(requestToBeKioskApp)이 필요할 수 있다.
+        -->
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.OVERRIDE_NLU"
+            android:value="TRUE" />
+        <meta-data
+            android:name="com.robotemi.sdk.metadata.OVERRIDE_CONVERSATION_LAYER"
+            android:value="TRUE" />
+    </application>
+
+</manifest>

@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>하원 퀘스트 Temi</title>
+<!-- 공통 토큰(Pretendard 포함)·화면 스타일. 서버는 /shared/ 를 서빙하므로 /temi/ 기준 상대 경로 ../shared/ 가 맞는다. -->
+<link rel="stylesheet" href="../shared/tokens.css">
+<!-- 오래된 웹뷰 대비: flex gap 대체 CSS(styles.nogap.css)를 필요할 때만 이 자리에 넣고 작은 JS 폴리필을 붙인다 (SPEC 10, tools/check_webview_compat.py) -->
+<script src="../shared/compat.js" data-nogap="styles.nogap.css"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<!-- 1280×800 고정 캔버스. app.js 가 창 크기에 맞춰 scale 한다. -->
+<div id="viewport">
+  <div id="stage" class="theme-warm">
+    <!-- 기본 화면(①~⑤, ⑦~⑬ 중 하나) -->
+    <div id="screen" class="screen" data-screen=""></div>
+
+    <!-- 공통 크롬: 시계(+ 배터리 부족 SPEC 23.6: 20% 이하·충전 중 아님일 때만 "🔋 15%" + 날씨 칩 SPEC 14.7: 화면 모듈이 weather:true 일 때만) · 오늘의 점수 · 카메라 표시 -->
+    <div id="clock" class="clock"><span class="time"></span><span class="batt" hidden></span><span class="wx" hidden></span><span class="screen-name"></span></div>
+    <div id="score-pill" class="score-pill">
+      <span class="star" aria-hidden="true"></span>
+      <span class="body"><span class="label">오늘의 점수 <b class="today">0</b> / <span class="goal">60</span></span><span class="bar"><i></i></span></span>
+    </div>
+    <div id="camera-badge" class="camera-badge" hidden><i></i>카메라 켜짐</div>
+    <!-- 공기청정기 켜짐 (SPEC 20.7): room_air.purifier.state 가 on 이면 왼쪽 위 시계 아래에 작게. 카메라 창(오른쪽 위)·게임 카드(가운데)와 떨어져 있다 (app.js 가 토글) -->
+    <div id="air-tag" class="air-tag" hidden><span class="air-ico" aria-hidden="true">🌀</span>공기청정기</div>
+    <!-- 카메라 미리보기 (SPEC 17): Pi 웹캠 영상 + 사람 인식 상자. 누르면 작게 접힌다 (app.js 가 0.8초마다 그림을 바꾼다) -->
+    <div id="cam-pip" class="cam-pip" hidden><img id="cam-pip-img" alt=""><span class="lbl" id="cam-pip-label">카메라</span><span class="fold-ico">캠</span></div>
+    <!-- 서버는 듣는 중인데 이 기기에 음성 인식이 없거나 차단됐을 때의 본 화면 안내 (app.js 가 토글) -->
+    <div id="listen-note" class="listen-note" hidden></div>
+
+    <!-- ⑩ 원격 연결 배너 (robot.remote_connected 이면 어떤 화면 위에도 뜬다) -->
+    <div id="remote-banner" class="remote-banner" hidden><span class="ico"></span>엄마가 연결 중이야</div>
+    <div id="remote-window" class="remote-window" hidden>
+      <div class="cam"><div class="person"></div></div>
+      <div class="foot"><i></i>엄마 목소리 켜짐</div>
+    </div>
+    <div id="remote-say" class="remote-say" hidden></div>
+
+    <!-- ⑬ 안전 단어 1회째 (SPEC 16.3): safety.word_prompt_until 이 지나기 전까지 위쪽 띠. 소리는 내지 않는다 (app.js 가 글자를 채운다) -->
+    <div id="word-band" class="word-band" hidden></div>
+    <!-- 가위바위보·묵찌빠 카드 (SPEC 19.7): state.game 이 있을 때 위쪽 가운데. 띠·듣기 안내·카메라 창과 겹치지 않게 styles.css 가 자리를 잡는다 (app.js 가 채운다) -->
+    <div id="game-card" class="game-card" hidden></div>
+    <!-- ⑬ 안전 단어 1회 감지: 작은 회색 확인 문구 (띠가 내려간 뒤 60초 안) -->
+    <div id="safety-hint" class="safety-hint" hidden>
+      <div class="cap">1단계 화면 (확인)</div>
+      <div class="txt">도움이 필요하면 한 번 더 말해줘</div>
+    </div>
+
+    <!-- 멈춤 버튼 (SPEC 12): 로봇이 이동·따라가기 중일 때만. 실기기는 이동 중 듣기를 켜면 이동이 취소돼 '멈춰'를 못 들으므로 -->
+    <button id="stop-btn" class="stop-btn" data-action="robot-stop" hidden><i></i>멈춰</button>
+
+    <!-- 공통 선택지 바 (SPEC 10.9): 화면 모듈이 dialog.choices 를 직접 그리지 않을 때만 app.js 가 채운다 -->
+    <div id="choice-bar" class="choice-bar" hidden></div>
+
+    <!-- ⑥ 점수·보너스 효과 오버레이 (2초) -->
+    <div id="effect" class="effect" hidden></div>
+
+    <!-- 촬영 모달: 알림장(supplies_photo)·표지(book_cover). camera.js 세션이 #camera-frame 에 미리보기를 넣는다 -->
+    <div id="camera-modal" class="camera-modal" hidden>
+      <div class="frame" id="camera-frame"><div class="wait">카메라 켜는 중…</div></div>
+      <div class="cap" id="camera-cap"></div>
+      <div class="actions">
+        <button class="pill btn-ghost" data-action="camera-cancel">닫기</button>
+        <button class="pill btn-primary" id="camera-shot" data-action="camera-shot">찰칵! 보내기</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="conn" class="conn" hidden>연결 끊김</div>
+  </div>
+</div>
+
+<!-- dev 바: 브리지가 없거나 ?dev=1 일 때만 표시. 접을 수 있다. -->
+<div id="devbar" class="devbar" hidden>
+  <button class="handle" data-action="dev-toggle" title="접기/펴기">▾ dev</button>
+  <div class="row">
+    <form id="dev-say" class="say">
+      <input id="dev-text" type="text" placeholder="아이가 말한 내용 (child_say) — 예: 독서 먼저 / 싫어 / 하늘로 떠올랐어" autocomplete="off">
+      <button type="submit" class="pill btn-primary">말하기</button>
+    </form>
+    <div class="btns">
+      <button data-dev="child_detected">아이 감지</button>
+      <button data-dev="refuse">하기 싫어</button>
+      <button data-dev="give_up_toy">못 찾겠어</button>
+      <button data-dev="reread_done">다시 읽었어</button>
+      <button data-dev="supplies_done_talking">준비물 다 말함</button>
+      <button data-dev="call_parent">통화</button>
+    </div>
+    <div id="dev-hint" class="hint"></div>
+  </div>
+</div>
+
+<script src="../shared/ws.js"></script>
+<script src="sfx.js"></script>
+<script src="camera.js"></script>
+<script src="screens/common.js"></script>
+<script src="../shared/game.js"></script>
+<script src="game_card.js"></script>
+<script src="../shared/room_air.js"></script>
+<script src="../shared/battery.js"></script>
+<script src="presence.js"></script>
+<script src="screens/idle.js"></script>
+<script src="screens/greeting.js"></script>
+<script src="screens/supplies.js"></script>
+<script src="screens/quest_select.js"></script>
+<script src="screens/toy_rescue.js"></script>
+<script src="screens/reading_quiz.js"></script>
+<script src="screens/pack.js"></script>
+<script src="screens/refusal.js"></script>
+<script src="screens/mission_clear.js"></script>
+<script src="screens/call.js"></script>
+<script src="screens/remote.js"></script>
+<script src="screens/safety.js"></script>
+<script src="screens/door_visitor.js"></script>
+<script src="mock.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

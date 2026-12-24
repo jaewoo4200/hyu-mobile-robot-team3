@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">하원 퀘스트 Temi</string>
+    <string name="dialog_server_title">서버 주소</string>
+    <string name="dialog_server_hint">http://192.168.0.10:8000</string>
+    <string name="dialog_server_message">퀘스트 서버(uvicorn)의 주소를 입력하세요. 저장하면 /temi/?bridge=1 로 다시 연결합니다.</string>
+    <string name="dialog_ok">저장</string>
+    <string name="dialog_cancel">취소</string>
+    <string name="dialog_reload">다시 불러오기</string>
+    <string name="toast_long_press">화면을 길게 누르면 서버 주소를 바꿀 수 있어요</string>
+    <string name="toast_permission_denied">마이크·카메라 권한이 없어 음성 인식과 카메라를 쓸 수 없어요</string>
+    <string name="toast_robot_not_ready">Temi 로봇 연결 대기 중 (실기기에서만 동작)</string>
+    <string name="toast_nav_blocked">서버 주소 밖으로는 이동할 수 없어요: %1$s</string>
+    <string name="toast_set_url_denied">서버 페이지가 아니어서 주소 변경을 거부했어요. 화면을 길게 눌러 바꿔 주세요</string>
+</resources>

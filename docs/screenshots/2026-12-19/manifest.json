@@ -1,0 +1,142 @@
+[
+ {
+  "file": "temi-01-eyes.png",
+  "title": "대기 화면",
+  "note": "평소에는 눈만 깜빡인다"
+ },
+ {
+  "file": "temi-02-greeting.png",
+  "title": "귀가 맞이",
+  "note": "현관문 센서로 시작, 기분 6개"
+ },
+ {
+  "file": "temi-03-supplies-ask.png",
+  "title": "내일 준비물 묻기",
+  "note": "말·알림장 사진·없음"
+ },
+ {
+  "file": "temi-04-supplies-check.png",
+  "title": "준비물 확인",
+  "note": "AI가 준비물을 뽑고 집에 있는지 묻는다"
+ },
+ {
+  "file": "temi-05-quest-select.png",
+  "title": "오늘의 퀘스트",
+  "note": "순서를 제안한다"
+ },
+ {
+  "file": "temi-06-toy-start.png",
+  "title": "장난감 구조대",
+  "note": "인형마다 집(상자)이 정해져 있다"
+ },
+ {
+  "file": "temi-07-toy-rescue.png",
+  "title": "구조 성공",
+  "note": "RFID 태그로 확인"
+ },
+ {
+  "file": "temi-08-toy-2of3.png",
+  "title": "2/3 구조",
+  "note": ""
+ },
+ {
+  "file": "temi-09-book-choose.png",
+  "title": "책 고르기",
+  "note": "기본 두 권 중에 고른다"
+ },
+ {
+  "file": "temi-10-book-cover.png",
+  "title": "표지 보여 주기",
+  "note": "카메라로 표지를 알아본다"
+ },
+ {
+  "file": "temi-11-quiz-choice.png",
+  "title": "4지선다",
+  "note": "보기를 소리 내어 읽어 답한다"
+ },
+ {
+  "file": "temi-12-quiz-hint.png",
+  "title": "틀리면 힌트",
+  "note": "바로 정답을 말하지 않는다"
+ },
+ {
+  "file": "temi-13-quiz-ox.png",
+  "title": "O/X 문제",
+  "note": ""
+ },
+ {
+  "file": "temi-14-mission-clear.png",
+  "title": "미션 클리어",
+  "note": "보상은 부모 승인 뒤에"
+ },
+ {
+  "file": "temi-15-reward.png",
+  "title": "보상 승인됨",
+  "note": ""
+ },
+ {
+  "file": "temi-16-refusal.png",
+  "title": "하기 싫을 때",
+  "note": "이유를 먼저 묻는다"
+ },
+ {
+  "file": "temi-17-refusal-tiny.png",
+  "title": "그냥 싫어",
+  "note": "조금만 하기를 제안한다"
+ },
+ {
+  "file": "temi-18-rps.png",
+  "title": "가위바위보",
+  "note": "판정은 규칙으로, 손은 서보로"
+ },
+ {
+  "file": "temi-19-kitchen.png",
+  "title": "주방문 위험 알림",
+  "note": "AI 없이 규칙으로 바로 반응"
+ },
+ {
+  "file": "temi-20-impact.png",
+  "title": "충격 감지",
+  "note": "화났는지 먼저 묻는다"
+ },
+ {
+  "file": "temi-21-112.png",
+  "title": "안전 단어 (112 모의)",
+  "note": "60초 안에 두 번 말하면 연결"
+ },
+ {
+  "file": "temi-22-call.png",
+  "title": "영상통화",
+  "note": "엄마 → 아빠 → 영상 메시지"
+ },
+ {
+  "file": "parent-01-home.png",
+  "title": "부모 앱 홈",
+  "note": ""
+ },
+ {
+  "file": "parent-02-todo.png",
+  "title": "할 일",
+  "note": ""
+ },
+ {
+  "file": "parent-03-alerts.png",
+  "title": "알림",
+  "note": ""
+ },
+ {
+  "file": "parent-04-report.png",
+  "title": "하루 리포트",
+  "note": ""
+ },
+ {
+  "file": "parent-05-remote.png",
+  "title": "원격 연결",
+  "note": ""
+ },
+ {
+  "file": "parent-06-settings.png",
+  "title": "설정",
+  "note": ""
+ }
+]

@@ -1,0 +1,119 @@
+/* 자동 생성: tools/gen_flexgap_fallback.py ← styles.css. 직접 고치지 말 것.
+ * gap 미지원 웹뷰(Chrome < 84)에서 web/shared/compat.js 가 페이지 CSS 앞에 넣는다. */
+
+.statusbar-icons > * + * { margin-left: 6px; }
+html.force-nogap .statusbar-icons { row-gap: 0 !important; column-gap: 0 !important; }
+.header > * + * { margin-left: 6px !important; }
+html.force-nogap .header { row-gap: 0 !important; column-gap: 0 !important; }
+.row > * + * { margin-left: 8px; }
+html.force-nogap .row { row-gap: 0 !important; column-gap: 0 !important; }
+.btn > * + * { margin-left: 6px; }
+html.force-nogap .btn { row-gap: 0 !important; column-gap: 0 !important; }
+.cta > * + * { margin-left: 10px; }
+html.force-nogap .cta { row-gap: 0 !important; column-gap: 0 !important; }
+.seg > * + * { margin-left: 8px; }
+html.force-nogap .seg { row-gap: 0 !important; column-gap: 0 !important; }
+.field-time > * + * { margin-left: 8px; }
+html.force-nogap .field-time { row-gap: 0 !important; column-gap: 0 !important; }
+.two { grid-row-gap: 12px; grid-column-gap: 12px; }
+.chips > * { margin-right: 8px; margin-bottom: 8px; }
+.chips { margin-right: -8px; margin-bottom: -8px; }
+html.force-nogap .chips { row-gap: 0 !important; column-gap: 0 !important; }
+.chip > * + * { margin-left: 6px; }
+html.force-nogap .chip { row-gap: 0 !important; column-gap: 0 !important; }
+.list-row > * + * { margin-left: 12px; }
+html.force-nogap .list-row { row-gap: 0 !important; column-gap: 0 !important; }
+.tabbar button > * + * { margin-top: 3px; }
+html.force-nogap .tabbar button { row-gap: 0 !important; column-gap: 0 !important; }
+.toast > * + * { margin-left: 10px; }
+html.force-nogap .toast { row-gap: 0 !important; column-gap: 0 !important; }
+.login .steps > * + * { margin-left: 6px; }
+html.force-nogap .login .steps { row-gap: 0 !important; column-gap: 0 !important; }
+.code > * + * { margin-left: 6px; }
+html.force-nogap .code { row-gap: 0 !important; column-gap: 0 !important; }
+.eta-row > * + * { margin-left: 8px; }
+html.force-nogap .eta-row { row-gap: 0 !important; column-gap: 0 !important; }
+.quest-card > * + * { margin-left: 12px; }
+html.force-nogap .quest-card { row-gap: 0 !important; column-gap: 0 !important; }
+.quick > * + * { margin-left: 10px; }
+html.force-nogap .quick { row-gap: 0 !important; column-gap: 0 !important; }
+.recent > * + * { margin-left: 8px; }
+html.force-nogap .recent { row-gap: 0 !important; column-gap: 0 !important; }
+.banner .h > * + * { margin-left: 6px; }
+html.force-nogap .banner .h { row-gap: 0 !important; column-gap: 0 !important; }
+.approval .head > * + * { margin-left: 8px; }
+html.force-nogap .approval .head { row-gap: 0 !important; column-gap: 0 !important; }
+.approval .btns > * + * { margin-left: 10px; }
+html.force-nogap .approval .btns { row-gap: 0 !important; column-gap: 0 !important; }
+.eta { grid-row-gap: 6px; grid-column-gap: 6px; }
+.order-row > * + * { margin-left: 10px; }
+html.force-nogap .order-row { row-gap: 0 !important; column-gap: 0 !important; }
+.cam .ph > * + * { margin-top: 6px; }
+html.force-nogap .cam .ph { row-gap: 0 !important; column-gap: 0 !important; }
+.locs > * + * { margin-left: 8px; }
+html.force-nogap .locs { row-gap: 0 !important; column-gap: 0 !important; }
+.ctrl { grid-row-gap: 14px; grid-column-gap: 14px; }
+.ctrl .btns > * + * { margin-top: 10px; }
+html.force-nogap .ctrl .btns { row-gap: 0 !important; column-gap: 0 !important; }
+.say-box > * + * { margin-left: 8px; }
+html.force-nogap .say-box { row-gap: 0 !important; column-gap: 0 !important; }
+.call .stickers > * + * { margin-left: 8px; }
+html.force-nogap .call .stickers { row-gap: 0 !important; column-gap: 0 !important; }
+.call .stickers button > * + * { margin-left: 4px; }
+html.force-nogap .call .stickers button { row-gap: 0 !important; column-gap: 0 !important; }
+.call .actions > * + * { margin-left: 24px; }
+html.force-nogap .call .actions { row-gap: 0 !important; column-gap: 0 !important; }
+.msg-card > * + * { margin-left: 12px; }
+html.force-nogap .msg-card { row-gap: 0 !important; column-gap: 0 !important; }
+.msg-card .when > * + * { margin-left: 6px; }
+html.force-nogap .msg-card .when { row-gap: 0 !important; column-gap: 0 !important; }
+.quick-links > * + * { margin-left: 10px !important; }
+html.force-nogap .quick-links { row-gap: 0 !important; column-gap: 0 !important; }
+.quick-links .card > * + * { margin-left: 8px; }
+html.force-nogap .quick-links .card { row-gap: 0 !important; column-gap: 0 !important; }
+.check-row > * + * { margin-left: 10px; }
+html.force-nogap .check-row { row-gap: 0 !important; column-gap: 0 !important; }
+.summary .h > * + * { margin-left: 8px; }
+html.force-nogap .summary .h { row-gap: 0 !important; column-gap: 0 !important; }
+.settings .list-row .val > * + * { margin-left: 6px; }
+html.force-nogap .settings .list-row .val { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-home > * + * { margin-left: 12px; }
+html.force-nogap .sup-home { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-hero > * + * { margin-left: 12px; }
+html.force-nogap .sup-hero { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-counts > div > * + * { margin-top: 4px; }
+html.force-nogap .sup-counts > div { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-sec > * + * { margin-left: 8px !important; }
+html.force-nogap .sup-sec { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-item.row > * + * { margin-left: 12px; }
+html.force-nogap .sup-item.row { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-item .row > * + * { margin-left: 12px; }
+html.force-nogap .sup-item .row { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-item .btns > * + * { margin-left: 8px; }
+html.force-nogap .sup-item .btns { row-gap: 0 !important; column-gap: 0 !important; }
+button.sup-item > * + * { margin-left: 12px; }
+html.force-nogap button.sup-item { row-gap: 0 !important; column-gap: 0 !important; }
+.info-box > * + * { margin-left: 8px; }
+html.force-nogap .info-box { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-empty > * + * { margin-top: 10px; }
+html.force-nogap .sup-empty { row-gap: 0 !important; column-gap: 0 !important; }
+.sup-wait > * + * { margin-left: 10px; }
+html.force-nogap .sup-wait { row-gap: 0 !important; column-gap: 0 !important; }
+.dots > * + * { margin-left: 4px; }
+html.force-nogap .dots { row-gap: 0 !important; column-gap: 0 !important; }
+.call .chain .st > * + * { margin-left: 6px; }
+html.force-nogap .call .chain .st { row-gap: 0 !important; column-gap: 0 !important; }
+.msg-card .len > * + * { margin-left: 4px; }
+html.force-nogap .msg-card .len { row-gap: 0 !important; column-gap: 0 !important; }
+.wx-line > * + * { margin-left: 6px; }
+html.force-nogap .wx-line { row-gap: 0 !important; column-gap: 0 !important; }
+.call .native-note > * + * { margin-left: 10px; }
+html.force-nogap .call .native-note { row-gap: 0 !important; column-gap: 0 !important; }
+.air-head > * + * { margin-left: 8px; }
+html.force-nogap .air-head { row-gap: 0 !important; column-gap: 0 !important; }
+.air-pur > * + * { margin-left: 10px; }
+html.force-nogap .air-pur { row-gap: 0 !important; column-gap: 0 !important; }
+.dev-line > * + * { margin-left: 6px; }
+html.force-nogap .dev-line { row-gap: 0 !important; column-gap: 0 !important; }
+/* .list-row 의 gap 12px + .go 의 margin-left -6px = 6px */
+.list-row.noti-link > .go { margin-left: 6px !important; }
